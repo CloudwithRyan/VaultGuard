@@ -6,6 +6,10 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+  security-events: write
+
 jobs:
   trufflehog:
     name: TruffleHog Scan
@@ -20,4 +24,19 @@ jobs:
       - name: Scan for secrets
         uses: trufflesecurity/trufflehog@main
         with:
-          extra_args: --results=verified,unknown
+          extra_args: --results=verified,unknown --fail
+
+      - name: Generate SARIF report
+        if: always()
+        run: |
+          docker run --rm \
+            -v "$PWD:/work" \
+            ghcr.io/trufflesecurity/trufflehog:latest \
+            git file:///work --results=verified,unknown --sarif \
+            > results.sarif
+
+      - name: Upload SARIF results
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: results.sarif
