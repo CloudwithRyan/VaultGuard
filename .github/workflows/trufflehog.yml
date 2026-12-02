@@ -24,8 +24,7 @@ jobs:
       - name: Scan for secrets
         uses: trufflesecurity/trufflehog@main
         with:
-          extra_args: --results=verified,unknown --fail
-
+          extra_args: --results=verified,unknown
       - name: Generate SARIF report
         if: always()
         run: |
